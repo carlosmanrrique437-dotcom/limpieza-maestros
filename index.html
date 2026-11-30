@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <title>Limpiador CSV/TXT a Texto Plano</title>
   <style>
-    body { font-family: Segoe UI, sans-serif; max-width: 880px; margin: 40px auto; padding: 0 20px; background: #f4f6f9; color: #1f2937; }
+    body { font-family: Segoe UI, sans-serif; max-width: 920px; margin: 40px auto; padding: 0 20px; background: #f4f6f9; color: #1f2937; }
     .card { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h1 { margin-top: 0; font-size: 1.4rem; }
     .controls { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; align-items: center; }
@@ -55,6 +55,14 @@
         <select id="formatOut">
           <option value="txt" selected>TXT (.txt)</option>
           <option value="csv">CSV (.csv)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="hashRule">Signo numeral (#):</label>
+        <select id="hashRule">
+          <option value="remove" selected>Eliminar (#)</option>
+          <option value="keep">Conservar (#)</option>
         </select>
       </div>
 
@@ -121,14 +129,18 @@
       return mejor;
     }
 
-    function limpiarCelda(valor, permitirPunto) {
+    function limpiarCelda(valor, permitirPunto, conservarNumeral) {
       if (!valor) return '';
       const sinMojibake = valor
         .replace(/â€¹|â€/g, '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
 
-      const regex = permitirPunto ? /[^A-Za-z0-9 .]/g : /[^A-Za-z0-9 ]/g;
+      let permitidos = 'A-Za-z0-9 ';
+      if (permitirPunto) permitidos += '.';
+      if (conservarNumeral) permitidos += '#';
+
+      const regex = new RegExp(`[^${permitidos}]`, 'g');
       return sinMojibake.replace(regex, '').replace(/\s+/g, ' ').trim();
     }
 
@@ -139,6 +151,7 @@
       const delimInOpt = document.getElementById('delimiterIn').value;
       const delimOut = document.getElementById('delimiterOut').value;
       const formatOut = document.getElementById('formatOut').value;
+      const keepHash = document.getElementById('hashRule').value === 'keep';
       const keepDot = document.getElementById('keepDot').checked;
 
       reader.onload = (e) => {
@@ -146,11 +159,11 @@
         const delimiterIn = delimInOpt === 'auto' ? detectarSeparador(rawText) : delimInOpt;
         const rows = parseCSV(rawText, delimiterIn);
 
-        const cleanedRows = rows.map(r => r.map(c => limpiarCelda(c, keepDot)));
+        const cleanedRows = rows.map(r => r.map(c => limpiarCelda(c, keepDot, keepHash)));
         const textOutput = cleanedRows.map(r => r.join(delimOut)).join('\r\n');
 
         preview.textContent = cleanedRows.slice(0, 5).map(r => r.join(delimOut)).join('\n');
-        stats.textContent = `Procesadas ${cleanedRows.length} filas | Origen: "${delimiterIn}" | Exportado como .${formatOut} con "${delimOut}"`;
+        stats.textContent = `Procesadas ${cleanedRows.length} filas | Origen: "${delimiterIn}" | Exportado como .${formatOut} con "${delimOut}" | Numeral (#): ${keepHash ? 'conservado' : 'eliminado'}`;
 
         const mimeType = formatOut === 'txt' ? 'text/plain;charset=utf-8;' : 'text/csv;charset=utf-8;';
         const blob = new Blob([textOutput], { type: mimeType });
