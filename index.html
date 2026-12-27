@@ -8,7 +8,7 @@
     * { box-sizing: border-box; }
     body { font-family: Segoe UI, system-ui, -apple-system, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 18px 40px; background: #e9eef5; color: #1f2937; }
     .stage-wrapper { background: #050811; border-radius: 16px 16px 0 0; overflow: hidden; box-shadow: 0 16px 36px rgba(15,23,42,.28); }
-    .canvas-box { position: relative; width: 100%; height: 300px; }
+    .canvas-box { position: relative; width: 100%; height: 305px; }
     #carStage { display: block; width: 100%; height: 100%; }
     .card { background: #fff; padding: 24px; border-radius: 0 0 16px 16px; box-shadow: 0 10px 26px rgba(15,23,42,.08); }
     h1 { margin-top: 0; font-size: 1.35rem; color: #0f172a; }
@@ -84,64 +84,65 @@
       const ctx = canvas.getContext('2d');
       const carBuf = document.createElement('canvas');
       const bctx = carBuf.getContext('2d');
-      const BUF_W = 500, BUF_H = 220, BUF_OX = 250, BUF_OY = 194;
+      const BUF_W = 500, BUF_H = 225, BUF_OX = 250, BUF_OY = 198;
 
+      // 7 marcas con colores únicos, perfiles exactos, rines propios y logo central
       const MODELS = [
-        // 1. NISSAN X-TRAIL: pilar D flotante, lanza cromada inferior, tiradores clásicos, reflector ámbar, rin 5 aspas dobles
-        { id:'nissan', bodyRGB:[108,116,126], accentRGB:[226,232,240], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'nissan5Split', bumperStyle:'nissan', handleStyle:'pull',
-          rwX:-104, fwX:102, wheelR:31, rideH:-26, rearX:-170, rearBumperY:-49, rearTailY:-86, dPillarMidX:-153, dPillarMidY:-108, roofRearX:-130, roofRearY:-127, roofMidY:-131,
-          roofFrontX:28, roofFrontY:-125, hoodRearX:78, hoodRearY:-87, hoodFrontX:161, hoodFrontY:-75, noseX:169, noseY:-46, chinX:156, chinY:-25,
-          beltRearY:-84, beltFrontY:-80, glassRearX:-138, glassFrontX:70, bPillarX:-14, cPillarX:-84, dloRearKick:12,
-          chromeDLO:.3, roofRail:1, sharkFin:1, spoilerLen:10, floatingD:1, floatingC:0, fastbackDLO:0, cladding:.92, rearBumperClad:1,
-          chromeRocker:0, nissanSpear:1, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.35 },
+        // 1. NISSAN FRONTIER PRO: pickup doble cabina amarilla-lima, techo negro bitono, platón real, llantas AT, LEDs en 3 barras
+        { id:'nissan', bodyRGB:[198,206,34], accentRGB:[224,234,68], caliperRGB:[168,140,76], caliperScale:1.0, wheelStyle:'frontier6', bumperStyle:'frontier', handleStyle:'pull',
+          rwX:-104, fwX:104, wheelR:32, rideH:-31, rearX:-174, rearBumperY:-50, rearTailY:-85, dPillarMidX:-58, dPillarMidY:-85, roofRearX:-50, roofRearY:-129, roofMidY:-131,
+          roofFrontX:30, roofFrontY:-126, hoodRearX:72, hoodRearY:-86, hoodFrontX:160, hoodFrontY:-80, noseX:169, noseY:-50, chinX:158, chinY:-30,
+          beltRearY:-84, beltFrontY:-83, glassRearX:-45, glassFrontX:64, bPillarX:4, cPillarX:-45, dloRearKick:0,
+          twoToneRoof:1, pickupMode:1, silverVent:1, skidPlate:1, chromeDLO:0, roofRail:1, sharkFin:0, spoilerLen:0, floatingC:0, fastbackDLO:0,
+          cladding:1.0, rearBumperClad:.7, chromeRocker:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.25 },
 
-        // 2. DEEPAL S07: cuña flotante trasera, manijas enrasadas, cámara en guardabarros, faldón bitono ascendente, rin 5 pétalos
-        { id:'deepal', bodyRGB:[236,240,246], accentRGB:[56,189,248], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'deepalBlade5', bumperStyle:'deepal', handleStyle:'flush',
+        // 2. DEEPAL S07: naranja eclipse deportivo, cuña flotante pilar D, cámara guardabarros, faldón bitono, rin 5 pétalos
+        { id:'deepal', bodyRGB:[214,88,36], accentRGB:[251,146,60], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'deepalBlade5', bumperStyle:'deepal', handleStyle:'flush',
           rwX:-104, fwX:104, wheelR:31, rideH:-23, rearX:-168, rearBumperY:-46, rearTailY:-83, dPillarMidX:-150, dPillarMidY:-101, roofRearX:-112, roofRearY:-119, roofMidY:-124,
           roofFrontX:28, roofFrontY:-118, hoodRearX:80, hoodRearY:-83, hoodFrontX:164, hoodFrontY:-69, noseX:171, noseY:-42, chinX:160, chinY:-22,
           beltRearY:-84, beltFrontY:-78, glassRearX:-142, glassFrontX:72, bPillarX:-10, cPillarX:-78, dloRearKick:4,
-          chromeDLO:0, roofRail:0, sharkFin:.2, spoilerLen:13, floatingD:0, floatingC:.95, fastbackDLO:0, cladding:.85, rearBumperClad:.55,
-          chromeRocker:0, nissanSpear:0, deepalSkirt:1, avatrSkirt:0, geelyInsert:0, fenderCam:1, avatrVent:0, vanMode:0, sportCrease:.5 },
+          twoToneRoof:0, pickupMode:0, silverVent:0, skidPlate:0, chromeDLO:0, roofRail:0, sharkFin:.2, spoilerLen:13, floatingC:.95, fastbackDLO:0,
+          cladding:.85, rearBumperClad:.55, chromeRocker:0, deepalSkirt:1, avatrSkirt:0, geelyInsert:0, fenderCam:1, avatrVent:0, vanMode:0, sportCrease:.5 },
 
-        // 3. AVATR 11: fastback bajo de lujo, branquia LiDAR lateral, manijas enrasadas, 20 radios + mordazas Brembo amarillas
+        // 3. AVATR 11: verde celadón fastback de lujo, branquia LiDAR lateral, 20 radios + mordazas amarillas
         { id:'avatr', bodyRGB:[154,170,162], accentRGB:[242,204,24], caliperRGB:[242,204,24], caliperScale:1.55, wheelStyle:'avatrLux20', bumperStyle:'avatr', handleStyle:'flush',
-          rwX:-106, fwX:108, wheelR:33, rideH:-21, rearX:-170, rearBumperY:-46, rearTailY:-86, dPillarMidX:-130, dPillarMidY:-102, roofRearX:-70, roofRearY:-118, roofMidY:-122,
+          rwX:-106, fwX:108, wheelR:33, rideH:-21, rearX:-170, rearBumperY:-46, rearTailY:-86, dPillarMidX:-126, dPillarMidY:-103, roofRearX:-70, roofRearY:-118, roofMidY:-122,
           roofFrontX:34, roofFrontY:-116, hoodRearX:84, hoodRearY:-81, hoodFrontX:165, hoodFrontY:-67, noseX:171, noseY:-40, chinX:156, chinY:-21,
           beltRearY:-86, beltFrontY:-79, glassRearX:-122, glassFrontX:76, bPillarX:-6, cPillarX:-66, dloRearKick:-4,
-          chromeDLO:.85, roofRail:0, sharkFin:0, spoilerLen:3, floatingD:0, floatingC:0, fastbackDLO:1, cladding:.25, rearBumperClad:.35,
-          chromeRocker:0, nissanSpear:0, deepalSkirt:0, avatrSkirt:1, geelyInsert:0, fenderCam:0, avatrVent:1, vanMode:0, sportCrease:.1 },
+          twoToneRoof:0, pickupMode:0, silverVent:0, skidPlate:0, chromeDLO:.85, roofRail:0, sharkFin:0, spoilerLen:3, floatingC:0, fastbackDLO:1,
+          cladding:.25, rearBumperClad:.35, chromeRocker:0, deepalSkirt:0, avatrSkirt:1, geelyInsert:0, fenderCam:0, avatrVent:1, vanMode:0, sportCrease:.1 },
 
-        // 4. CHANGAN UNI-T: SUV coupé cintura alta, pilar C negro flotante + alerón partido, solo manija delantera, rin malla en Y
-        { id:'changan', bodyRGB:[235,239,245], accentRGB:[96,165,250], caliperRGB:[220,38,38], caliperScale:1.05, wheelStyle:'changanMesh', bumperStyle:'changan', handleStyle:'frontFlushOnly',
+        // 4. CHANGAN UNI-T: gris grafito deportivo, SUV coupé cintura alta, pilar C flotante + alerón partido, rin malla Y
+        { id:'changan', bodyRGB:[76,84,96], accentRGB:[96,165,250], caliperRGB:[220,38,38], caliperScale:1.1, wheelStyle:'changanMesh', bumperStyle:'changan', handleStyle:'frontFlushOnly',
           rwX:-102, fwX:104, wheelR:31, rideH:-23, rearX:-168, rearBumperY:-49, rearTailY:-86, dPillarMidX:-144, dPillarMidY:-104, roofRearX:-94, roofRearY:-118, roofMidY:-122,
           roofFrontX:30, roofFrontY:-116, hoodRearX:80, hoodRearY:-82, hoodFrontX:164, hoodFrontY:-66, noseX:172, noseY:-39, chinX:158, chinY:-22,
           beltRearY:-92, beltFrontY:-78, glassRearX:-130, glassFrontX:74, bPillarX:-8, cPillarX:-74, dloRearKick:6,
-          chromeDLO:0, roofRail:0, sharkFin:0, spoilerLen:18, floatingD:0, floatingC:1, fastbackDLO:0, cladding:1, rearBumperClad:.8,
-          chromeRocker:0, nissanSpear:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.95 },
+          twoToneRoof:0, pickupMode:0, silverVent:0, skidPlate:0, chromeDLO:0, roofRail:0, sharkFin:0, spoilerLen:18, floatingC:1, fastbackDLO:0,
+          cladding:1, rearBumperClad:.8, chromeRocker:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.95 },
 
-        // 5. CHERY: SUV clásica techo largo con rieles, marco cromado completo, manijas enrasadas, tira cromada baja, rin 20 radios
-        { id:'chery', bodyRGB:[98,134,122], accentRGB:[148,206,188], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'chery20', bumperStyle:'chery', handleStyle:'flush',
+        // 5. CHERY: rojo carmesí metálico, SUV clásica techo largo con rieles, marco cromado, manijas enrasadas, 20 radios
+        { id:'chery', bodyRGB:[166,28,46], accentRGB:[248,113,113], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'chery20', bumperStyle:'chery', handleStyle:'flush',
           rwX:-104, fwX:106, wheelR:31, rideH:-25, rearX:-174, rearBumperY:-48, rearTailY:-84, dPillarMidX:-160, dPillarMidY:-106, roofRearX:-140, roofRearY:-126, roofMidY:-131,
           roofFrontX:28, roofFrontY:-125, hoodRearX:80, hoodRearY:-86, hoodFrontX:164, hoodFrontY:-78, noseX:171, noseY:-46, chinX:161, chinY:-25,
           beltRearY:-84, beltFrontY:-81, glassRearX:-150, glassFrontX:72, bPillarX:-16, cPillarX:-94, dloRearKick:10,
-          chromeDLO:1, roofRail:1, sharkFin:.3, spoilerLen:10, floatingD:0, floatingC:0, fastbackDLO:0, cladding:.72, rearBumperClad:.45,
-          chromeRocker:1, nissanSpear:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.55 },
+          twoToneRoof:0, pickupMode:0, silverVent:0, skidPlate:0, chromeDLO:1, roofRail:1, sharkFin:.3, spoilerLen:10, floatingC:0, fastbackDLO:0,
+          cladding:.72, rearBumperClad:.45, chromeRocker:1, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.55 },
 
-        // 6. GEELY EX5: cintura horizontal sobria, DLO cromado redondeado, tiradores clásicos, inserto en estribo, rin 10 radios en V
-        { id:'geely', bodyRGB:[92,126,160], accentRGB:[147,197,253], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'geelySplit10', bumperStyle:'geely', handleStyle:'pull',
+        // 6. GEELY EX5: azul acero metálico, cintura horizontal sobria, DLO cromado redondeado, tiradores clásicos, 10 radios V
+        { id:'geely', bodyRGB:[82,122,164], accentRGB:[147,197,253], caliperRGB:[148,163,184], caliperScale:1.0, wheelStyle:'geelySplit10', bumperStyle:'geely', handleStyle:'pull',
           rwX:-100, fwX:102, wheelR:31, rideH:-24, rearX:-166, rearBumperY:-48, rearTailY:-83, dPillarMidX:-148, dPillarMidY:-104, roofRearX:-118, roofRearY:-124, roofMidY:-129,
           roofFrontX:24, roofFrontY:-123, hoodRearX:76, hoodRearY:-84, hoodFrontX:160, hoodFrontY:-72, noseX:168, noseY:-44, chinX:158, chinY:-24,
           beltRearY:-84, beltFrontY:-80, glassRearX:-132, glassFrontX:68, bPillarX:-14, cPillarX:-80, dloRearKick:8,
-          chromeDLO:1, roofRail:.45, sharkFin:0, spoilerLen:9, floatingD:0, floatingC:0, fastbackDLO:0, cladding:.8, rearBumperClad:.4,
-          chromeRocker:0, nissanSpear:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:1, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.4 },
+          twoToneRoof:0, pickupMode:0, silverVent:0, skidPlate:0, chromeDLO:1, roofRail:.45, sharkFin:0, spoilerLen:9, floatingC:0, fastbackDLO:0,
+          cladding:.8, rearBumperClad:.4, chromeRocker:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:1, fenderCam:0, avatrVent:0, vanMode:0, sportCrease:.4 },
 
-        // 7. FARIZON SuperVAN: formato comercial puro — voladizo frontal corto, techo alto plano, lateral largo limpio, riel corredizo, doble manija
-        { id:'farizon', bodyRGB:[236,240,246], accentRGB:[16,185,129], caliperRGB:[100,116,139], caliperScale:.9, wheelStyle:'farizonAero', bumperStyle:'farizon', handleStyle:'vanTwin',
+        // 7. FARIZON SuperVAN: único blanco (comercial puro), voladizo corto, techo alto plano, riel corredizo y doble manija
+        { id:'farizon', bodyRGB:[238,242,247], accentRGB:[16,185,129], caliperRGB:[100,116,139], caliperScale:.9, wheelStyle:'farizonAero', bumperStyle:'farizon', handleStyle:'vanTwin',
           rwX:-106, fwX:112, wheelR:28, rideH:-23, rearX:-172, rearBumperY:-50, rearTailY:-108, dPillarMidX:-170, dPillarMidY:-138, roofRearX:-160, roofRearY:-152, roofMidY:-154,
           roofFrontX:90, roofFrontY:-147, hoodRearX:140, hoodRearY:-86, hoodFrontX:159, hoodFrontY:-76, noseX:166, noseY:-44, chinX:158, chinY:-23,
           beltRearY:-86, beltFrontY:-82, glassRearX:54, glassFrontX:132, bPillarX:54, cPillarX:54, dloRearKick:0,
-          chromeDLO:0, roofRail:0, sharkFin:.9, spoilerLen:0, floatingD:0, floatingC:0, fastbackDLO:0, cladding:.45, rearBumperClad:.5,
-          chromeRocker:0, nissanSpear:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:1, sportCrease:0 }
+          twoToneRoof:0, pickupMode:0, silverVent:0, skidPlate:0, chromeDLO:0, roofRail:0, sharkFin:.9, spoilerLen:0, floatingC:0, fastbackDLO:0,
+          cladding:.45, rearBumperClad:.5, chromeRocker:0, deepalSkirt:0, avatrSkirt:0, geelyInsert:0, fenderCam:0, avatrVent:0, vanMode:1, sportCrease:0 }
       ];
 
       let currentIdx = 0, nextIdx = 1, mode = 'cruising', modeTimer = 0;
@@ -179,6 +180,7 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
+      // Contorno de carrocería (soporta platón pickup, SUV, fastback y van comercial)
       function traceBodyPath(c, p) {
         const wheelY = -p.wheelR, archR = p.wheelR + 5.8;
         const theta = Math.asin(clamp((p.rideH - wheelY) / archR, -0.82, 0.82));
@@ -187,7 +189,19 @@
         c.lineTo(p.rearX + 13, p.rideH - 1.5);
         c.quadraticCurveTo(p.rearX + 1, p.rideH - 4, p.rearX, p.rearBumperY);
         c.quadraticCurveTo(p.rearX - 1, (p.rearBumperY + p.rearTailY) * .5, p.rearX + 4, p.rearTailY);
-        c.quadraticCurveTo(p.dPillarMidX, p.dPillarMidY, p.roofRearX, p.roofRearY);
+
+        // Segmento trasero: platón plano en Frontier Pro <-> pilar D en SUV / Fastback / Van
+        c.quadraticCurveTo(
+          lerp(p.rearX + 4, p.dPillarMidX, .5),
+          lerp(p.rearTailY, p.dPillarMidY, .5),
+          p.dPillarMidX, p.dPillarMidY
+        );
+        c.quadraticCurveTo(
+          lerp(p.dPillarMidX, p.roofRearX, .45),
+          lerp(p.dPillarMidY, p.roofRearY, .55),
+          p.roofRearX, p.roofRearY
+        );
+
         c.bezierCurveTo(lerp(p.roofRearX, p.roofFrontX, .30), p.roofMidY, lerp(p.roofRearX, p.roofFrontX, .72), p.roofMidY, p.roofFrontX, p.roofFrontY);
         c.quadraticCurveTo(lerp(p.roofFrontX, p.hoodRearX, .52), lerp(p.roofFrontY, p.hoodRearY, .44), p.hoodRearX, p.hoodRearY);
         c.bezierCurveTo(lerp(p.hoodRearX, p.hoodFrontX, .36), p.hoodRearY - 1.6, lerp(p.hoodRearX, p.hoodFrontX, .78), p.hoodFrontY - 2.2, p.hoodFrontX, p.hoodFrontY);
@@ -198,23 +212,107 @@
         c.closePath();
       }
 
+      // Ruta dedicada para el invernadero (evita el bug de trazar el pilar C fuera del techo)
+      function traceDLOPath(c, p) {
+        const gRearTopX = lerp(p.roofRearX + 12, p.glassRearX + 4, Math.max(p.vanMode, p.pickupMode));
+        const gRearTopY = p.roofRearY + 7.5, gFrontTopX = p.roofFrontX - 4, gFrontTopY = p.roofFrontY + 6.5;
+        c.beginPath();
+        c.moveTo(p.glassRearX, p.beltRearY);
+        c.quadraticCurveTo(lerp(p.glassRearX, gRearTopX, .36) + p.dloRearKick, lerp(p.beltRearY, gRearTopY, .56), gRearTopX, gRearTopY);
+        c.bezierCurveTo(lerp(gRearTopX, gFrontTopX, .34), p.roofMidY + 6.5, lerp(gRearTopX, gFrontTopX, .70), p.roofMidY + 6.5, gFrontTopX, gFrontTopY);
+        c.lineTo(p.glassFrontX, p.beltFrontY);
+        c.closePath();
+      }
+
+      // Emblema geométrico de cada marca en la tapa central del rin
+      function drawCenterLogo(c, id, r) {
+        c.save();
+        c.strokeStyle = '#f8fafc';
+        c.fillStyle = '#f8fafc';
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        if (id === 'nissan') {
+          // Nissan: aro circular + barra horizontal cruzando el centro
+          c.lineWidth = 1.1;
+          c.beginPath(); c.arc(0, 0, r * .56, 0, Math.PI * 2); c.stroke();
+          c.fillRect(-r * .74, -r * .15, r * 1.48, r * .30);
+          c.fillStyle = '#0b101b';
+          c.fillRect(-r * .46, -r * .05, r * .92, r * .10);
+        } else if (id === 'deepal') {
+          // Deepal: triángulo invertido / cristal en Y
+          c.lineWidth = 1.15;
+          c.beginPath();
+          c.moveTo(-r * .56, -r * .44); c.lineTo(r * .56, -r * .44); c.lineTo(0, r * .66); c.closePath();
+          c.stroke();
+          c.beginPath();
+          c.moveTo(0, r * .62); c.lineTo(0, -r * .04); c.lineTo(-r * .50, -r * .40);
+          c.moveTo(0, -r * .04); c.lineTo(r * .50, -r * .40);
+          c.stroke();
+        } else if (id === 'avatr') {
+          // Avatr: escudo vertical geométrico minimalista con corte central
+          c.lineWidth = 1.15;
+          c.beginPath();
+          c.moveTo(-r * .36, -r * .60); c.lineTo(r * .36, -r * .60);
+          c.lineTo(r * .48, 0); c.lineTo(r * .26, r * .62);
+          c.lineTo(-r * .26, r * .62); c.lineTo(-r * .48, 0); c.closePath();
+          c.stroke();
+          c.fillRect(-r * .09, -r * .30, r * .18, r * .62);
+        } else if (id === 'changan') {
+          // Changan: V alada simétrica
+          c.lineWidth = 1.3;
+          c.beginPath();
+          c.moveTo(-r * .58, -r * .42); c.lineTo(-r * .26, -r * .42); c.lineTo(0, r * .52);
+          c.lineTo(r * .26, -r * .42); c.lineTo(r * .58, -r * .42);
+          c.stroke();
+          c.lineWidth = .9;
+          c.beginPath(); c.moveTo(-r * .44, -r * .10); c.lineTo(0, r * .58); c.lineTo(r * .44, -r * .10); c.stroke();
+        } else if (id === 'chery') {
+          // Chery: óvalo horizontal con A/chevron interior
+          c.lineWidth = 1.05;
+          c.beginPath(); c.ellipse(0, 0, r * .72, r * .46, 0, 0, Math.PI * 2); c.stroke();
+          c.beginPath();
+          c.moveTo(-r * .40, r * .34); c.lineTo(0, -r * .40); c.lineTo(r * .40, r * .34);
+          c.moveTo(-r * .24, r * .08); c.lineTo(r * .24, r * .08);
+          c.stroke();
+        } else if (id === 'geely') {
+          // Geely: escudo con 6 segmentos horizontales
+          c.lineWidth = 1.0;
+          c.beginPath();
+          c.moveTo(-r * .48, -r * .56); c.lineTo(r * .48, -r * .56);
+          c.lineTo(r * .44, r * .22); c.lineTo(0, r * .64); c.lineTo(-r * .44, r * .22); c.closePath();
+          c.stroke();
+          for (let row = -1; row <= 1; row++) {
+            c.fillRect(-r * .32, row * r * .28 - r * .08, r * .26, r * .14);
+            c.fillRect(r * .06, row * r * .28 - r * .08, r * .26, r * .14);
+          }
+        } else {
+          // Farizon: F geométrica moderna en esmeralda/plata
+          c.fillStyle = '#34d399';
+          c.fillRect(-r * .42, -r * .54, r * .88, r * .22);
+          c.fillStyle = '#f8fafc';
+          c.fillRect(-r * .42, -r * .14, r * .64, r * .20);
+          c.fillRect(-r * .42, -r * .54, r * .24, r * 1.12);
+        }
+        c.restore();
+      }
+
       function drawRimPattern(c, style, rimR) {
-        if (style === 'nissan5Split') {
-          for (let i = 0; i < 5; i++) {
-            c.save(); c.rotate(i * Math.PI * 2 / 5);
-            c.fillStyle = '#0f172a';
-            c.beginPath(); c.moveTo(4,-3.5); c.lineTo(rimR-1,-6.2); c.lineTo(rimR-1,6.2); c.lineTo(4,3.5); c.closePath(); c.fill();
-            c.fillStyle = '#f1f5f9';
-            c.beginPath(); c.moveTo(4.5,-2.5); c.lineTo(rimR-1.2,-5.6); c.lineTo(rimR-1.2,-2.6); c.lineTo(4.5,-.8); c.closePath(); c.fill();
-            c.beginPath(); c.moveTo(4.5,2.5); c.lineTo(rimR-1.2,5.6); c.lineTo(rimR-1.2,2.6); c.lineTo(4.5,.8); c.closePath(); c.fill();
+        if (style === 'frontier6') {
+          // Nissan Frontier Pro: 6 radios todoterreno robustos en gris grafito metálico
+          for (let i = 0; i < 6; i++) {
+            c.save(); c.rotate(i * Math.PI / 3);
+            c.fillStyle = '#64748b';
+            c.beginPath(); c.moveTo(5.5,-3.0); c.lineTo(rimR-1.4,-4.2); c.lineTo(rimR-1.4,4.2); c.lineTo(5.5,3.0); c.closePath(); c.fill();
+            c.fillStyle = '#1e293b';
+            c.fillRect(7.5, -.9, rimR - 11, 1.8);
             c.restore();
           }
         } else if (style === 'deepalBlade5') {
-          c.fillStyle = '#1f2937'; c.beginPath(); c.arc(0,0,rimR*.42,0,Math.PI*2); c.fill();
           for (let i = 0; i < 5; i++) {
             c.save(); c.rotate(i * Math.PI * 2 / 5);
             c.fillStyle = '#334155';
-            c.beginPath(); c.moveTo(3.5,-2.2); c.lineTo(rimR*.72,-5.8); c.lineTo(rimR-1.5,0); c.lineTo(rimR*.72,5.8); c.lineTo(3.5,2.2); c.closePath(); c.fill();
+            c.beginPath(); c.moveTo(5,-2.4); c.lineTo(rimR*.72,-5.8); c.lineTo(rimR-1.5,0); c.lineTo(rimR*.72,5.8); c.lineTo(5,2.4); c.closePath(); c.fill();
             c.fillStyle = '#e2e8f0';
             c.beginPath(); c.moveTo(rimR*.56,-6.2); c.lineTo(rimR-1,-2.2); c.lineTo(rimR-1,-5.5); c.closePath(); c.fill();
             c.beginPath(); c.moveTo(rimR*.56,6.2); c.lineTo(rimR-1,2.2); c.lineTo(rimR-1,5.5); c.closePath(); c.fill();
@@ -225,7 +323,7 @@
             const a = i * Math.PI * 2 / 10;
             for (const off of [-0.095, 0.095]) {
               const sa = a + off;
-              c.beginPath(); c.moveTo(Math.cos(sa)*4.5, Math.sin(sa)*4.5); c.lineTo(Math.cos(sa)*(rimR-1), Math.sin(sa)*(rimR-1));
+              c.beginPath(); c.moveTo(Math.cos(sa)*6, Math.sin(sa)*6); c.lineTo(Math.cos(sa)*(rimR-1), Math.sin(sa)*(rimR-1));
               c.strokeStyle = '#f8fafc'; c.lineWidth = 1.65; c.stroke();
             }
           }
@@ -233,23 +331,23 @@
           for (let i = 0; i < 5; i++) {
             c.save(); c.rotate(i * Math.PI * 2 / 5);
             c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.6;
-            c.beginPath(); c.moveTo(4,0); c.lineTo(rimR*.48,0); c.lineTo(rimR-1.2,-5.8); c.moveTo(rimR*.48,0); c.lineTo(rimR-1.2,5.8);
-            c.moveTo(rimR*.72,-3.2); c.lineTo(rimR*.72,3.2); c.stroke();
+            c.beginPath(); c.moveTo(5.5,0); c.lineTo(rimR*.52,0); c.lineTo(rimR-1.2,-5.8); c.moveTo(rimR*.52,0); c.lineTo(rimR-1.2,5.8);
+            c.moveTo(rimR*.74,-3.2); c.lineTo(rimR*.74,3.2); c.stroke();
             c.rotate(Math.PI / 5); c.strokeStyle = '#64748b'; c.lineWidth = 1.4;
-            c.beginPath(); c.moveTo(4.5,0); c.lineTo(rimR*.62,-3.2); c.lineTo(rimR-1.2,-1.8); c.moveTo(4.5,0); c.lineTo(rimR*.62,3.2); c.lineTo(rimR-1.2,1.8); c.stroke();
+            c.beginPath(); c.moveTo(6,0); c.lineTo(rimR*.64,-3.2); c.lineTo(rimR-1.2,-1.8); c.moveTo(6,0); c.lineTo(rimR*.64,3.2); c.lineTo(rimR-1.2,1.8); c.stroke();
             c.restore();
           }
         } else if (style === 'chery20') {
           for (let i = 0; i < 20; i++) {
             const a = i * Math.PI * 2 / 20;
-            c.beginPath(); c.moveTo(Math.cos(a)*4.5, Math.sin(a)*4.5); c.lineTo(Math.cos(a)*(rimR-1), Math.sin(a)*(rimR-1));
+            c.beginPath(); c.moveTo(Math.cos(a)*6, Math.sin(a)*6); c.lineTo(Math.cos(a)*(rimR-1), Math.sin(a)*(rimR-1));
             c.strokeStyle = i % 2 === 0 ? '#f1f5f9' : '#94a3b8'; c.lineWidth = 1.45; c.stroke();
           }
         } else if (style === 'geelySplit10') {
           for (let i = 0; i < 5; i++) {
             c.save(); c.rotate(i * Math.PI * 2 / 5); c.fillStyle = '#e2e8f0';
-            c.beginPath(); c.moveTo(4.5,-1.2); c.lineTo(rimR-1.2,-5); c.lineTo(rimR-1.2,-2.5); c.lineTo(4.5,.2); c.closePath(); c.fill();
-            c.beginPath(); c.moveTo(4.5,1.2); c.lineTo(rimR-1.2,5); c.lineTo(rimR-1.2,2.5); c.lineTo(4.5,-.2); c.closePath(); c.fill();
+            c.beginPath(); c.moveTo(6,-1.2); c.lineTo(rimR-1.2,-5); c.lineTo(rimR-1.2,-2.5); c.lineTo(6,.2); c.closePath(); c.fill();
+            c.beginPath(); c.moveTo(6,1.2); c.lineTo(rimR-1.2,5); c.lineTo(rimR-1.2,2.5); c.lineTo(6,-.2); c.closePath(); c.fill();
             c.restore();
           }
         } else {
@@ -257,19 +355,25 @@
           cov.addColorStop(0,'#334155'); cov.addColorStop(.7,'#1e293b'); cov.addColorStop(1,'#0f172a');
           c.beginPath(); c.arc(0,0,rimR-.6,0,Math.PI*2); c.fillStyle = cov; c.fill();
           c.strokeStyle = 'rgba(148,163,184,.4)'; c.lineWidth = 1.5;
-          for (let i = 0; i < 4; i++) { const a = i*Math.PI/2; c.beginPath(); c.arc(0,0,rimR*.64,a,a+.65); c.stroke(); }
+          for (let i = 0; i < 4; i++) { const a = i*Math.PI/2; c.beginPath(); c.arc(0,0,rimR*.66,a,a+.65); c.stroke(); }
         }
-        c.beginPath(); c.arc(0,0,4.4,0,Math.PI*2); c.fillStyle = '#090d16'; c.fill();
-        c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2; c.stroke();
       }
 
-      function drawWheel(c, x, y, radius, angle, p, styleA, styleB, morphT, boost) {
+      function drawWheel(c, x, y, radius, angle, p, mA, mB, morphT, boost) {
         c.save(); c.translate(x, y);
         c.beginPath(); c.arc(0,0,radius+5.2,Math.PI*.92,Math.PI*.08,false); c.fillStyle = '#020408'; c.fill();
-        const rimRatio = lerp(.71, .64, p.vanMode) + p.fastbackDLO * .05;
+
+        const rimRatio = lerp(.71, .60, Math.max(p.pickupMode, p.vanMode * .6)) + p.fastbackDLO * .05;
         const tireG = c.createRadialGradient(0,0,radius*rimRatio,0,0,radius);
         tireG.addColorStop(0,'#1e293b'); tireG.addColorStop(.55,'#0f172a'); tireG.addColorStop(.88,'#080b12'); tireG.addColorStop(1,'#1e293b');
         c.beginPath(); c.arc(0,0,radius,0,Math.PI*2); c.fillStyle = tireG; c.fill();
+
+        // Tacos de llanta todoterreno AT en Frontier Pro
+        if (p.pickupMode > .25) {
+          c.save(); c.globalAlpha = p.pickupMode; c.rotate(angle);
+          c.strokeStyle = '#05080f'; c.lineWidth = 2.4; c.setLineDash([3.2, 3.2]);
+          c.beginPath(); c.arc(0, 0, radius - .6, 0, Math.PI * 2); c.stroke(); c.restore();
+        }
 
         const rimR = radius * rimRatio, rotorR = rimR * .78;
         c.beginPath(); c.arc(0,0,rimR,0,Math.PI*2); c.fillStyle = '#090d16'; c.fill();
@@ -283,15 +387,31 @@
 
         c.beginPath(); c.arc(0,0,rimR,0,Math.PI*2); c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.8; c.stroke();
 
+        // Radios girando con motion-blur en Turbo
         c.save(); c.rotate(angle);
         if (boost > .16) {
-          c.beginPath(); c.arc(0,0,rimR*.62,0,Math.PI*2);
-          c.strokeStyle = `rgba(226,232,240,${boost*.36})`; c.lineWidth = rimR*.56; c.stroke();
+          c.beginPath(); c.arc(0,0,rimR*.64,0,Math.PI*2);
+          c.strokeStyle = `rgba(226,232,240,${boost*.36})`; c.lineWidth = rimR*.54; c.stroke();
         }
         const sa = clamp(1 - boost * .58, .3, 1);
-        if (morphT <= .01 || styleA === styleB) { c.globalAlpha = sa; drawRimPattern(c, styleA, rimR); }
-        else { c.globalAlpha = sa*(1-morphT); drawRimPattern(c, styleA, rimR); c.globalAlpha = sa*morphT; drawRimPattern(c, styleB, rimR); }
-        c.restore(); c.restore();
+        if (morphT <= .01 || mA.wheelStyle === mB.wheelStyle) { c.globalAlpha = sa; drawRimPattern(c, mA.wheelStyle, rimR); }
+        else { c.globalAlpha = sa*(1-morphT); drawRimPattern(c, mA.wheelStyle, rimR); c.globalAlpha = sa*morphT; drawRimPattern(c, mB.wheelStyle, rimR); }
+        c.restore();
+
+        // Tapa central con logo de marca autonivelado (siempre legible mientras la rueda gira)
+        const capR = Math.max(6.4, rimR * .30);
+        const capG = c.createRadialGradient(-1.5, -1.5, 1, 0, 0, capR);
+        capG.addColorStop(0, '#1e293b'); capG.addColorStop(1, '#070a12');
+        c.beginPath(); c.arc(0, 0, capR, 0, Math.PI * 2); c.fillStyle = capG; c.fill();
+        c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.15; c.stroke();
+
+        if (morphT <= .01 || mA.id === mB.id) {
+          drawCenterLogo(c, mA.id, capR);
+        } else {
+          c.save(); c.globalAlpha = 1 - morphT; drawCenterLogo(c, mA.id, capR); c.restore();
+          c.save(); c.globalAlpha = morphT; drawCenterLogo(c, mB.id, capR); c.restore();
+        }
+        c.restore();
       }
 
       function drawBumperAndLights(c, style, p, boost, alpha) {
@@ -299,15 +419,17 @@
         c.save(); c.globalAlpha = alpha;
         const { hoodFrontX:hx, hoodFrontY:hy, noseX:nx, chinX:cx, chinY:cy, rearX:rx, rearTailY:ry } = p;
 
-        if (style === 'nissan') {
-          c.fillStyle = '#0f172a'; c.beginPath(); c.roundRect(nx-14,hy+13,12,11,2); c.fill();
-          c.fillStyle = '#cbd5e1'; c.fillRect(nx-12,hy+16,8,5);
-          c.shadowColor = '#bae6fd'; c.shadowBlur = 8 + boost*10; c.fillStyle = '#f8fafc';
-          c.beginPath(); c.moveTo(hx-18,hy+3); c.lineTo(nx-2,hy+5); c.lineTo(nx-5,hy+9); c.lineTo(hx-14,hy+7); c.closePath(); c.fill();
-          c.shadowBlur = 0; c.fillStyle = '#f59e0b';
-          c.beginPath(); c.moveTo(hx-23,hy+4.5); c.lineTo(hx-11,hy+3); c.lineTo(hx-13,hy+7); c.lineTo(hx-21,hy+7.5); c.closePath(); c.fill();
+        if (style === 'frontier') {
+          // Nissan Frontier Pro: parrilla oscura robusta + barra LED superior + 3 barras apiladas + stop vertical en platón
+          c.fillStyle = '#0b101b';
+          c.beginPath(); c.moveTo(nx+1,hy+10); c.lineTo(nx-16,hy+12); c.lineTo(cx-12,cy-2); c.lineTo(nx,cy-1); c.closePath(); c.fill();
+          c.shadowColor = '#f8fafc'; c.shadowBlur = 10 + boost*12; c.fillStyle = '#ffffff';
+          c.fillRect(hx-18, hy+4, 22, 3.2);
+          c.fillRect(hx-8, hy+11, 13, 2.8);
+          c.fillRect(hx-7, hy+16, 12, 2.8);
+          c.fillRect(hx-6, hy+21, 11, 2.8);
           c.shadowColor = '#ef4444'; c.shadowBlur = 10 + boost*12; c.fillStyle = '#dc2626';
-          c.beginPath(); c.moveTo(rx+2,ry+3); c.lineTo(rx+26,ry+5); c.lineTo(rx+20,ry+11); c.lineTo(rx+1,ry+10); c.closePath(); c.fill();
+          c.beginPath(); c.roundRect(rx+2, ry+6, 9, 22, 2); c.fill();
         } else if (style === 'deepal') {
           c.fillStyle = '#0b101b'; c.beginPath(); c.roundRect(nx-13,hy+16,9,22,2); c.fill();
           c.strokeStyle = 'rgba(148,163,184,.45)'; c.lineWidth = 1; c.stroke();
@@ -361,7 +483,7 @@
       function drawHandles(c, style, p, alpha) {
         if (alpha <= .02) return;
         c.save(); c.globalAlpha = alpha;
-        const fx = p.bPillarX + 11, rx = p.cPillarX + 12, fy = p.beltFrontY + 9, ry = p.beltRearY + 9;
+        const fx = p.bPillarX + 11, rx = p.cPillarX + 10, fy = p.beltFrontY + 9, ry = p.beltRearY + 9;
         if (style === 'flush') {
           c.fillStyle = 'rgba(15,23,42,.55)'; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .9;
           c.beginPath(); c.roundRect(fx,fy,14,3,1.5); c.fill(); c.stroke();
@@ -395,8 +517,9 @@
           bctx.lineTo(p.roofRearX-p.spoilerLen+4,p.roofRearY+5); bctx.lineTo(p.roofRearX+10,p.roofRearY+6); bctx.closePath(); bctx.fill();
         }
         if (p.roofRail > .05) {
-          bctx.save(); bctx.globalAlpha = p.roofRail; bctx.strokeStyle = '#d4dce6'; bctx.lineWidth = 2.6; bctx.lineCap = 'round';
-          bctx.beginPath(); bctx.moveTo(p.roofRearX+12,p.roofRearY-3); bctx.quadraticCurveTo((p.roofRearX+p.roofFrontX)*.5,p.roofMidY-3.8,p.roofFrontX-10,p.roofFrontY-2.2); bctx.stroke(); bctx.restore();
+          bctx.save(); bctx.globalAlpha = p.roofRail;
+          bctx.strokeStyle = p.twoToneRoof > .5 ? '#1e293b' : '#d4dce6'; bctx.lineWidth = 2.8; bctx.lineCap = 'round';
+          bctx.beginPath(); bctx.moveTo(p.roofRearX+10,p.roofRearY-3.2); bctx.quadraticCurveTo((p.roofRearX+p.roofFrontX)*.5,p.roofMidY-4.0,p.roofFrontX-10,p.roofFrontY-2.4); bctx.stroke(); bctx.restore();
         }
         if (p.sharkFin > .1) {
           bctx.save(); bctx.globalAlpha = p.sharkFin;
@@ -405,7 +528,7 @@
           bctx.beginPath(); bctx.moveTo(ax-8,ay+1); bctx.lineTo(ax+4,ay-6.5); bctx.lineTo(ax+7,ay+1); bctx.closePath(); bctx.fill(); bctx.restore();
         }
 
-        // Carrocería y detalles recortados
+        // Carrocería principal + acabados internos recortados
         bctx.save();
         traceBodyPath(bctx, p);
         const pg = bctx.createLinearGradient(0, p.roofMidY, 0, p.rideH);
@@ -415,6 +538,28 @@
         pg.addColorStop(.64,`rgb(${Math.min(r+28,255)},${Math.min(g+28,255)},${Math.min(b+28,255)})`);
         pg.addColorStop(1,`rgb(${Math.max(r-68,8)},${Math.max(g-68,8)},${Math.max(b-68,8)})`);
         bctx.fillStyle = pg; bctx.fill(); bctx.clip();
+
+        // Techo negro bitono en Nissan Frontier Pro
+        if (p.twoToneRoof > .05) {
+          bctx.save(); bctx.globalAlpha = p.twoToneRoof;
+          const rg = bctx.createLinearGradient(0, p.roofMidY, 0, p.beltFrontY);
+          rg.addColorStop(0, '#232a36'); rg.addColorStop(1, '#0c1018');
+          bctx.fillStyle = rg;
+          bctx.beginPath();
+          bctx.moveTo(p.roofRearX - 10, p.roofMidY - 20); bctx.lineTo(p.hoodRearX + 14, p.roofMidY - 20);
+          bctx.lineTo(p.hoodRearX + 2, p.beltFrontY + 2); bctx.lineTo(p.dPillarMidX - 4, p.beltRearY + 2);
+          bctx.closePath(); bctx.fill(); bctx.restore();
+        }
+
+        // Borde negro del platón + corte vertical entre cabina y platón (Frontier Pro)
+        if (p.pickupMode > .1) {
+          bctx.save(); bctx.globalAlpha = p.pickupMode;
+          bctx.fillStyle = '#0f172a';
+          bctx.fillRect(p.rearX, p.rearTailY - 1, p.dPillarMidX - p.rearX + 4, 4.5);
+          bctx.strokeStyle = 'rgba(0,0,0,.72)'; bctx.lineWidth = 2.2;
+          bctx.beginPath(); bctx.moveTo(p.dPillarMidX + 2, p.dPillarMidY); bctx.lineTo(p.dPillarMidX + 2, p.rideH - 6); bctx.stroke();
+          bctx.restore();
+        }
 
         const sa = lerp(.32, .10, p.vanMode);
         const sh = bctx.createLinearGradient(p.rearX, p.beltRearY, p.noseX, p.beltFrontY);
@@ -436,17 +581,21 @@
           bctx.beginPath(); bctx.moveTo(p.rearX-4,p.rideH+6); bctx.lineTo(p.rearX-4,p.rearBumperY-8);
           bctx.quadraticCurveTo(p.rearX+26,p.rearBumperY-4,p.rwX-archR+4,p.rideH-skirtH); bctx.lineTo(p.rwX-archR+4,p.rideH+6); bctx.closePath(); bctx.fill(); bctx.restore();
         }
+        if (p.skidPlate > .1) {
+          bctx.save(); bctx.globalAlpha = p.skidPlate;
+          bctx.fillStyle = '#cbd5e1'; bctx.fillRect(p.rwX+archR+6, p.rideH-5.5, (p.fwX-archR)-(p.rwX+archR)-12, 3.2);
+          bctx.fillStyle = '#94a3b8'; bctx.fillRect(p.noseX-18, p.chinY-13, 22, 14); bctx.restore();
+        }
+        if (p.silverVent > .1) {
+          bctx.save(); bctx.globalAlpha = p.silverVent; bctx.fillStyle = '#cbd5e1';
+          bctx.beginPath(); bctx.roundRect(p.hoodRearX-10, p.beltFrontY+5, 6.2, 28, 2); bctx.fill(); bctx.restore();
+        }
         if (p.chromeRocker > .1) {
           bctx.save(); bctx.globalAlpha = p.chromeRocker; bctx.fillStyle = '#e2e8f0';
           bctx.fillRect(p.rwX+archR+6, p.rideH-skirtH+1, (p.fwX-archR)-(p.rwX+archR)-12, 2.6); bctx.restore();
         }
-        if (p.nissanSpear > .1) {
-          bctx.save(); bctx.globalAlpha = p.nissanSpear; bctx.fillStyle = '#e2e8f0';
-          bctx.beginPath(); bctx.moveTo(p.rwX+archR+10,p.rideH-skirtH-1); bctx.lineTo(p.fwX-archR-14,p.rideH-skirtH-4.5);
-          bctx.lineTo(p.fwX-archR-6,p.rideH-skirtH+1); bctx.lineTo(p.rwX+archR+10,p.rideH-skirtH+2); bctx.closePath(); bctx.fill(); bctx.restore();
-        }
         if (p.deepalSkirt > .1) {
-          bctx.save(); bctx.globalAlpha = p.deepalSkirt; bctx.fillStyle = '#475569';
+          bctx.save(); bctx.globalAlpha = p.deepalSkirt; bctx.fillStyle = '#334155';
           bctx.beginPath(); bctx.moveTo(p.rwX+archR+4,p.rideH-skirtH-12); bctx.lineTo(p.fwX-archR-4,p.rideH-skirtH-2);
           bctx.lineTo(p.fwX-archR-4,p.rideH-skirtH+2); bctx.lineTo(p.rwX+archR+4,p.rideH-skirtH+2); bctx.closePath(); bctx.fill();
           bctx.strokeStyle = '#0f172a'; bctx.lineWidth = 1.6;
@@ -467,11 +616,6 @@
           bctx.beginPath(); bctx.moveTo(p.glassRearX+26,p.roofRearY+2); bctx.lineTo(p.roofRearX-18,p.roofRearY+2);
           bctx.lineTo(p.dPillarMidX-10,p.beltRearY+4); bctx.lineTo(p.glassRearX+8,p.beltRearY+4); bctx.closePath(); bctx.fill(); bctx.restore();
         }
-        if (p.floatingD > .05) {
-          bctx.save(); bctx.globalAlpha = p.floatingD; bctx.fillStyle = '#0c111c';
-          bctx.beginPath(); bctx.moveTo(p.roofRearX+2,p.roofRearY+3); bctx.lineTo(p.dPillarMidX-6,p.dPillarMidY+4);
-          bctx.lineTo(p.dPillarMidX+12,p.dPillarMidY+6); bctx.lineTo(p.roofRearX+18,p.roofRearY+8); bctx.closePath(); bctx.fill(); bctx.restore();
-        }
         if (p.vanMode > .1) {
           bctx.save(); bctx.globalAlpha = p.vanMode;
           bctx.strokeStyle = 'rgba(15,23,42,.78)'; bctx.lineWidth = 2.8;
@@ -484,7 +628,9 @@
           bctx.save(); bctx.globalAlpha = 1 - p.vanMode; bctx.strokeStyle = 'rgba(8,12,22,.34)'; bctx.lineWidth = 1.05;
           bctx.beginPath(); bctx.moveTo(p.hoodRearX-4,p.beltFrontY+2); bctx.lineTo(p.fwX-archR-4,p.rideH-skirtH); bctx.stroke();
           bctx.beginPath(); bctx.moveTo(p.bPillarX,p.beltRearY+1); bctx.lineTo(p.bPillarX-2,p.rideH-skirtH); bctx.stroke();
-          bctx.beginPath(); bctx.moveTo(p.cPillarX+5,p.beltRearY+2); bctx.quadraticCurveTo(p.rwX+archR+8,p.beltRearY+18,p.rwX+archR+2,p.rideH-skirtH); bctx.stroke();
+          if (p.pickupMode < .5) {
+            bctx.beginPath(); bctx.moveTo(p.cPillarX+5,p.beltRearY+2); bctx.quadraticCurveTo(p.rwX+archR+8,p.beltRearY+18,p.rwX+archR+2,p.rideH-skirtH); bctx.stroke();
+          }
           bctx.beginPath(); bctx.roundRect(p.rwX-24,p.beltRearY+7,16,13,3); bctx.stroke(); bctx.restore();
         }
         if (p.avatrVent > .1) {
@@ -515,26 +661,18 @@
           bctx.beginPath(); bctx.arc(p.rwX,wheelY,archR+1.2,Math.PI*1.04,Math.PI*1.96); bctx.stroke(); bctx.restore();
         }
 
-        // Invernadero / DLO
-        const gRearTopX = lerp(p.roofRearX + 12, p.glassRearX + 4, p.vanMode);
-        const gRearTopY = p.roofRearY + 7.5, gFrontTopX = p.roofFrontX - 4, gFrontTopY = p.roofFrontY + 6.5;
-
+        // Invernadero / DLO con marco corregido (re-trazado exacto tras restaurar el clip)
         bctx.save();
-        bctx.beginPath();
-        bctx.moveTo(p.glassRearX, p.beltRearY);
-        bctx.quadraticCurveTo(lerp(p.glassRearX, gRearTopX, .36) + p.dloRearKick, lerp(p.beltRearY, gRearTopY, .56), gRearTopX, gRearTopY);
-        bctx.bezierCurveTo(lerp(gRearTopX, gFrontTopX, .34), p.roofMidY+6.5, lerp(gRearTopX, gFrontTopX, .70), p.roofMidY+6.5, gFrontTopX, gFrontTopY);
-        bctx.lineTo(p.glassFrontX, p.beltFrontY);
-        bctx.closePath();
-
+        traceDLOPath(bctx, p);
         const gg = bctx.createLinearGradient(0, p.roofMidY+6, 0, p.beltFrontY);
         gg.addColorStop(0,'#1e293b'); gg.addColorStop(.5,'#070c18'); gg.addColorStop(1,'#141e30');
         bctx.fillStyle = gg; bctx.fill();
 
-        bctx.save(); bctx.clip();
+        bctx.save();
+        bctx.clip();
         bctx.fillStyle = 'rgba(71,85,105,.34)';
         bctx.beginPath(); bctx.roundRect(p.bPillarX+12,p.beltFrontY-21,14,22,5); bctx.fill();
-        if (p.vanMode < .6) { bctx.beginPath(); bctx.roundRect(p.bPillarX-38,p.beltRearY-20,13,21,5); bctx.fill(); }
+        if (p.vanMode < .6) { bctx.beginPath(); bctx.roundRect(p.bPillarX-36,p.beltRearY-20,13,21,5); bctx.fill(); }
 
         const glint = bctx.createLinearGradient(-40, p.roofMidY, 45, p.beltFrontY);
         glint.addColorStop(0,'rgba(255,255,255,.22)'); glint.addColorStop(.5,'rgba(255,255,255,.03)'); glint.addColorStop(1,'rgba(255,255,255,.14)');
@@ -543,25 +681,28 @@
 
         bctx.fillStyle = '#070b14';
         bctx.beginPath(); bctx.moveTo(p.bPillarX-4,p.roofMidY); bctx.lineTo(p.bPillarX+5,p.roofMidY); bctx.lineTo(p.bPillarX+2.5,p.beltFrontY+6); bctx.lineTo(p.bPillarX-6,p.beltFrontY+6); bctx.closePath(); bctx.fill();
-        if (p.vanMode < .5) {
+        if (p.vanMode < .5 && p.pickupMode < .5) {
           bctx.beginPath(); bctx.moveTo(p.cPillarX-3,p.roofMidY); bctx.lineTo(p.cPillarX+4,p.roofMidY); bctx.lineTo(p.cPillarX+10,p.beltRearY+6); bctx.lineTo(p.cPillarX+2,p.beltRearY+6); bctx.closePath(); bctx.fill();
         }
         bctx.restore();
 
+        // Re-traza exactamente el perímetro de las ventanas antes de aplicar el marco cromado
+        traceDLOPath(bctx, p);
         bctx.strokeStyle = p.chromeDLO > .35 ? `rgba(241,245,249,${.42+p.chromeDLO*.5})` : 'rgba(148,163,184,.34)';
-        bctx.lineWidth = p.chromeDLO > .35 ? 1.85 : 1.15; bctx.stroke();
+        bctx.lineWidth = p.chromeDLO > .35 ? 1.85 : 1.15;
+        bctx.stroke();
         bctx.restore();
 
         // Espejo retrovisor
         const mx = p.glassFrontX - 13, my = p.beltFrontY - 1;
         bctx.fillStyle = '#0f172a'; bctx.fillRect(mx-1, my-2, 4, 6);
-        bctx.fillStyle = p.vanMode > .5 || p.floatingC > .5 ? '#0f172a' : `rgb(${Math.min(r+22,255)},${Math.min(g+22,255)},${Math.min(b+22,255)})`;
+        bctx.fillStyle = p.vanMode > .5 || p.floatingC > .5 || p.twoToneRoof > .5 ? '#0f172a' : `rgb(${Math.min(r+22,255)},${Math.min(g+22,255)},${Math.min(b+22,255)})`;
         bctx.beginPath(); bctx.roundRect(mx-4, my-9, 13, 7.5, 3); bctx.fill();
         bctx.fillStyle = '#fde68a'; bctx.fillRect(mx+3, my-6.2, 5, 1.4);
 
-        bctx.restore(); // fin chasis
-        drawWheel(bctx, p.rwX, -p.wheelR, p.wheelR, wheelAngle, p, mA.wheelStyle, mB.wheelStyle, morphT, boost);
-        drawWheel(bctx, p.fwX, -p.wheelR, p.wheelR, wheelAngle, p, mA.wheelStyle, mB.wheelStyle, morphT, boost);
+        bctx.restore(); // fin suspensión/pitch chasis
+        drawWheel(bctx, p.rwX, -p.wheelR, p.wheelR, wheelAngle, p, mA, mB, morphT, boost);
+        drawWheel(bctx, p.fwX, -p.wheelR, p.wheelR, wheelAngle, p, mA, mB, morphT, boost);
         bctx.restore();
       }
 
@@ -649,16 +790,13 @@
         renderVehicleToBuffer(p, mA, mB, t, suspY, pitch, boost);
         const dW = BUF_W * carScale, dH = BUF_H * carScale, dX = carCX - BUF_OX * carScale, dY = groundY - BUF_OY * carScale;
 
-        // Reflejo en pavimento
         ctx.save(); ctx.beginPath(); ctx.rect(0, groundY, w, h - groundY); ctx.clip();
         ctx.translate(carCX, groundY + 1); ctx.scale(carScale, -carScale * .34); ctx.globalAlpha = .28;
         ctx.drawImage(carBuf, -BUF_OX, -BUF_OY, BUF_W, BUF_H); ctx.restore();
 
-        // Sombra
         ctx.fillStyle = 'rgba(0,0,0,.80)';
         ctx.beginPath(); ctx.ellipse(carCX, groundY+2, 166*carScale, 7.5, 0, 0, Math.PI*2); ctx.fill();
 
-        // Haz delantero
         const hlX = carCX + p.noseX * carScale, hlY = groundY + (p.hoodFrontY + 10) * carScale + suspY;
         const bLen = (185 + boost * 195) * carScale;
         ctx.save(); ctx.globalCompositeOperation = 'screen';
@@ -668,7 +806,6 @@
         ctx.beginPath(); ctx.moveTo(hlX-6,hlY-4); ctx.lineTo(hlX+bLen,hlY-22); ctx.lineTo(hlX+bLen,groundY+14); ctx.lineTo(hlX-6,hlY+14); ctx.closePath(); ctx.fill();
         ctx.restore();
 
-        // Estelas en Turbo
         if (boost > .14) {
           for (let g = 1; g <= 3; g++) {
             ctx.save(); ctx.globalAlpha = (.18 / g) * boost;
